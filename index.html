@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>可可爱爱小朋友の生日冒险 ✨</title>
+  <!-- 手写体艺术字（国内免梯子镜像 + 按需子集化，体积 <3KB 秒加载） -->
+  <link rel="preconnect" href="https://fonts.loli.net" />
+  <link rel="preconnect" href="https://gstatic.loli.net" crossorigin />
+  <link href="https://fonts.loli.net/css2?family=Dancing+Script:wght@700&text=Happy%20Birthday&display=swap" rel="stylesheet" />
+  <link href="https://fonts.loli.net/css2?family=Ma+Shan+Zheng&text=%E6%AF%8F%E5%A4%A9%E6%9C%89%E7%9A%84%E5%BF%AB%E4%B9%90%E4%BB%8A%E6%98%AF%E7%94%9F%E6%97%A5%EF%BC%8C%EF%BC%81&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 轻量星空背景 -->
+  <div class="bg-stars" id="bgStars" aria-hidden="true"></div>
+  <!-- 离屏贴图加速的满屏花花/礼花层（60fps 丝滑不卡） -->
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- 右上角柔和音效开关 -->
+    <button id="soundToggle" class="sound-btn" type="button" aria-label="切换音效" title="切换柔和音效">
+      🔔 轻音
+    </button>
+
+    <!-- 场景 1：开场封面 -->
+    <section id="screen-intro" class="screen active">
+      <div class="card intro-card">
+        <div class="badge-pill">✨ 12.01 生日特别篇 ✨</div>
+
+        <div class="hero-art-wrap">
+          <img src="assets/chibi_hero.jpg" alt="戴兔耳朵的可可爱爱小朋友" class="hero-art-img" />
+          <span class="star-sticker s1">⭐</span>
+          <span class="star-sticker s2">🌸</span>
+        </div>
+
+        <h1 class="title">可可爱爱小朋友の生日冒险</h1>
+        <p class="subtitle"><span class="center-emoji" data-emoji="✨">一起去收集今天的快乐吧</span></p>
+
+        <div class="rules-box">
+          <div class="rule-item">
+            <span class="rule-icon">🌟</span>
+            <span>左右移动小朋友，接住 <strong>蜂蜜坚果、草莓、奶茶、星星、花花</strong> 攒生日基金</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-icon">🚫</span>
+            <span>躲开红色标记的 <strong>芭乐、腌生姜、香菜、百香果</strong></span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-icon">🎂</span>
+            <span>攒齐基金，买下派对惊喜并点亮生日蜡烛</span>
+          </div>
+        </div>
+
+        <button id="btnStartGame" class="btn-primary" type="button">
+          出发去收集快乐 ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- 场景 2：第 1 步 · 动态 Q 版小人接物攒 ¥1201 -->
+    <section id="screen-game" class="screen">
+      <div class="game-hud">
+        <div class="hud-top">
+          <div class="hud-money">
+            <span class="money-value" id="hudScore">¥0</span>
+            <span class="money-target">/ ¥1201</span>
+          </div>
+
+          <button id="btnPause" class="pause-btn" type="button" aria-label="暂停或继续">
+            ⏸ 暂停
+          </button>
+
+          <div class="hud-spacer" aria-hidden="true"></div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="game-stage-wrap" id="gameStageWrap">
+        <canvas id="gameCanvas"></canvas>
+        <div class="game-tip-banner" id="gameTipBanner">👆 左右滑动（或方向键）带小朋友跑起来</div>
+
+        <!-- 暂停遮罩 -->
+        <div class="pause-overlay hidden" id="pauseOverlay">
+          <div class="pause-card">
+            <div class="pause-title">休息一下 ☕</div>
+            <button id="btnResume" class="btn-primary" type="button">继续冒险</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 攒满 1201 弹窗 -->
+      <div class="modal-overlay hidden" id="goalModal">
+        <div class="modal-card">
+          <div class="modal-emoji">🎉</div>
+          <h2>攒齐 ¥1201 啦！</h2>
+          <p class="modal-desc">
+            咦，刚好是 <strong>1201</strong> 诶！<br />
+            带着这笔生日基金，去挑今天的派对惊喜吧～
+          </p>
+          <button id="btnGoShop" class="btn-primary" type="button">
+            去生日小店逛逛 🛍️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 场景 3：生日小商店 -->
+    <section id="screen-shop" class="screen">
+      <div class="card shop-card">
+        <div class="shop-header">
+          <div>
+            <div class="badge-pill small">🛍️ 生日小店</div>
+            <h2 class="shop-title">挑选派对惊喜</h2>
+          </div>
+          <div class="wallet-box">
+            <span class="wallet-label">我的钱包</span>
+            <span class="wallet-amount" id="shopBalance">¥1201</span>
+          </div>
+        </div>
+
+        <p class="shop-hint" id="shopHint">把清单上的 4 件小美好都买下来吧～</p>
+
+        <div class="shop-grid" id="shopGrid">
+          <!-- JS 渲染商品卡片 -->
+        </div>
+
+        <div class="bag-bar">
+          <span class="bag-label">购物袋：</span>
+          <div class="bag-items" id="bagItems">
+            <span class="bag-empty">还是空的</span>
+          </div>
+        </div>
+
+        <button id="btnGoParty" class="btn-primary hidden" type="button">
+          刚好花光 ¥1201！去布置派对 🎂
+        </button>
+      </div>
+    </section>
+
+    <!-- 场景 4：第 2 步 · 点亮蜡烛 & 精美手写体生日贺卡 -->
+    <section id="screen-party" class="screen">
+      <div class="card party-card" id="partyCard">
+        <!-- 点蜡烛阶段视图 -->
+        <div id="candleStage">
+          <div class="balloons-row" aria-hidden="true">
+            <span>🎈</span><span>🎈</span><span>⭐</span><span>🎈</span><span>🎈</span>
+          </div>
+
+          <div class="badge-pill small" id="partyStageBadge">🎂 生日仪式感</div>
+          <h2 class="party-title"><span class="center-emoji" id="partyTitle" data-emoji="✨">把买好的蜡烛点亮吧</span></h2>
+          <p class="party-sub"><span class="center-emoji" id="partySub" data-emoji="">轻点蜡烛，即可点亮</span></p>
+
+          <div class="cake-area" id="cakeArea" role="button" tabindex="0" aria-label="点击蜡烛">
+            <div class="cake-glow" id="cakeGlow"></div>
+            <div class="candle-tap-hint" id="candleTapHint">👇 点蜡烛</div>
+            <div class="candles">
+              <div class="candle">
+                <div class="flame"></div>
+                <div class="wick"></div>
+                <div class="candle-body c-pink"></div>
+              </div>
+              <div class="candle tall">
+                <div class="flame"></div>
+                <div class="wick"></div>
+                <div class="candle-body c-blue"></div>
+              </div>
+              <div class="candle">
+                <div class="flame"></div>
+                <div class="wick"></div>
+                <div class="candle-body c-pink"></div>
+              </div>
+            </div>
+
+            <div class="cake-top-tier">
+              <div class="icing-drips">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="cake-deco-row">🍓 ⭐ 🌸 ⭐ 🍓</div>
+            </div>
+            <div class="cake-bottom-tier">
+              <div class="cake-tag">✨ 🌸 ✨</div>
+            </div>
+            <div class="cake-plate"></div>
+          </div>
+        </div>
+
+        <!-- 吹灭蜡烛后展开的精美生日贺卡 -->
+        <div class="greeting-card hidden" id="finaleBox">
+          <div class="gc-inner">
+            <span class="gc-corner tl">✦</span>
+            <span class="gc-corner tr">✦</span>
+            <span class="gc-corner bl">❀</span>
+            <span class="gc-corner br">❀</span>
+
+            <div class="gc-ribbon">🎀 生日贺卡 🎀</div>
+            <div class="gc-en-script">Happy Birthday</div>
+            <div class="gc-divider"><span>⭐</span><span>🎂</span><span>⭐</span></div>
+
+            <div class="gc-art-stage">
+              <span class="gc-side-deco left">🌸</span>
+              <div class="birthday-art-frame">
+                <img src="assets/chibi_birthday.jpg" alt="戴生日帽的可可爱爱小朋友" />
+              </div>
+              <span class="gc-side-deco right">🌸</span>
+            </div>
+
+            <div class="blessing-card-note">
+              <p class="blessing-line-1">每天有每天的快乐，今天是，</p>
+              <p class="blessing-line-2">生日快乐！</p>
+            </div>
+
+            <p class="gc-quote"><span class="center-emoji" id="gcQuote" data-emoji="✨">愿所有美好都如期而至</span></p>
+
+            <div class="finale-btns">
+              <button id="btnGiveFlower" class="btn-flower" type="button">
+                🌸 给你花花
+              </button>
+              <button id="btnReplay" class="btn-secondary" type="button">
+                再玩一次
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
