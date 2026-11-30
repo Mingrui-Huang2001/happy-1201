@@ -565,6 +565,22 @@
     c.restore();
   }
 
+  // 100% 兼容所有安卓/苹果微信浏览器的圆角矩形辅助函数
+  function drawRoundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.lineTo(x + w - rr, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + rr);
+    c.lineTo(x + w, y + h - rr);
+    c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    c.lineTo(x + rr, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - rr);
+    c.lineTo(x, y + rr);
+    c.quadraticCurveTo(x, y, x + rr, y);
+    c.closePath();
+  }
+
   function drawChibiRunner(c, x, baseY) {
     const isMoving = Math.abs(gameState.vx) > 22;
     const step = isMoving ? Math.sin(gameState.runPhase) : 0;
@@ -592,8 +608,7 @@
     c.beginPath();
     c.ellipse(-2, -16, 22, 22, 0, 0, Math.PI * 2);
     c.fill();
-    c.beginPath();
-    c.roundRect(-21, -18, 42, 32, 14);
+    drawRoundRectPath(c, -21, -18, 42, 32, 14);
     c.fill();
 
     // === 2. 双腿（浅蓝牛仔裤）+ 粉白小羊拖鞋（跑动交替摆动） ===
@@ -607,8 +622,7 @@
     c.fillStyle = "#8cb9e5";
     c.strokeStyle = "#5c4a46";
     c.lineWidth = 1.6;
-    c.beginPath();
-    c.roundRect(-5, 0, 10, 14, 4);
+    drawRoundRectPath(c, -5, 0, 10, 14, 4);
     c.fill();
     c.stroke();
     // 可爱白粉拖鞋
@@ -630,8 +644,7 @@
     c.fillStyle = "#9ec5ec";
     c.strokeStyle = "#5c4a46";
     c.lineWidth = 1.6;
-    c.beginPath();
-    c.roundRect(-5, 0, 10, 14, 4);
+    drawRoundRectPath(c, -5, 0, 10, 14, 4);
     c.fill();
     c.stroke();
     // 可爱白粉拖鞋
@@ -650,8 +663,7 @@
     c.fillStyle = "#fff7e8";
     c.strokeStyle = "#5c4a46";
     c.lineWidth = 1.8;
-    c.beginPath();
-    c.roundRect(-14, -2, 28, 20, 9);
+    drawRoundRectPath(c, -14, -2, 28, 20, 9);
     c.fill();
     c.stroke();
 
@@ -681,8 +693,7 @@
     c.fillStyle = "#fff7e8";
     c.strokeStyle = "#5c4a46";
     c.lineWidth = 1.6;
-    c.beginPath();
-    c.roundRect(-4, 0, 8, 13, 4);
+    drawRoundRectPath(c, -4, 0, 8, 13, 4);
     c.fill();
     c.stroke();
     c.fillStyle = "#ffe5d6";
@@ -698,8 +709,7 @@
     c.fillStyle = "#fff7e8";
     c.strokeStyle = "#5c4a46";
     c.lineWidth = 1.6;
-    c.beginPath();
-    c.roundRect(-4, 0, 8, 13, 4);
+    drawRoundRectPath(c, -4, 0, 8, 13, 4);
     c.fill();
     c.stroke();
     c.fillStyle = "#ffe5d6";
